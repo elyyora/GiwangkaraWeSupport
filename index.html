@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giwangkara - Ruang Curhat Nyaman</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-grad: linear-gradient(135deg, #a2d2ff 0%, #cdb4db 100%);
+            --secondary-grad: linear-gradient(135deg, #ffafcc 0%, #ffc8dd 100%);
+            --bg: #f8f9fa;
+            --text: #2c3e50;
+            --white: #ffffff;
+        }
+
+        body { 
+            font-family: 'Quicksand', sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text);
+            margin: 0; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container { 
+            width: 90%;
+            max-width: 450px; 
+            background: var(--white); 
+            padding: 35px; 
+            border-radius: 30px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { text-align: center; color: #5fa8d3; font-weight: 700; margin-bottom: 5px; }
+        p.subtitle { text-align: center; font-size: 0.9em; color: #7f8c8d; margin-bottom: 25px; }
+
+        label { display: block; margin-top: 15px; font-weight: 600; font-size: 0.9em; color: #555; }
+        
+        input, select, textarea { 
+            width: 100%; padding: 14px; margin-top: 8px; 
+            border: 2px solid #f1f3f5; border-radius: 15px; 
+            box-sizing: border-box; font-family: inherit;
+            transition: all 0.3s;
+            background: #fdfdfd;
+        }
+
+        input:focus, textarea:focus { border-color: #cdb4db; outline: none; background: white; }
+
+        /* MODERATOR BUTTON STYLE */
+        button { 
+            width: 100%; padding: 15px; margin-top: 25px; 
+            background: var(--primary-grad); 
+            color: white; border: none; border-radius: 15px; 
+            cursor: pointer; font-size: 16px; font-weight: 700;
+            box-shadow: 0 6px 15px rgba(205, 180, 219, 0.4);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        button:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 10px 20px rgba(205, 180, 219, 0.5);
+        }
+
+        button:active { transform: scale(0.96); }
+
+        /* Tampilan Tab */
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; background: #f1f3f5; padding: 6px; border-radius: 18px; }
+        .tab-btn { 
+            flex: 1; padding: 12px; border: none; background: transparent; 
+            cursor: pointer; border-radius: 13px; font-weight: 700; 
+            color: #95a5a6; transition: 0.3s; 
+        }
+        .tab-btn.active { background: white; color: #5fa8d3; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+
+        /* Mood Selector */
+        .mood-selector { display: flex; justify-content: space-around; margin: 15px 0; }
+        .mood-item { cursor: pointer; font-size: 1.8rem; transition: 0.3s; filter: grayscale(1); }
+        .mood-item:hover, .mood-item.active { transform: scale(1.3); filter: grayscale(0); }
+
+        /* Card System */
+        .curhat-card { 
+            background: #fff; border: 1px solid #f8f9fa; padding: 20px; 
+            margin-bottom: 15px; border-radius: 20px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            transition: 0.3s;
+        }
+        .curhat-card:hover { border-color: #a2d2ff; transform: scale(1.01); }
+
+        .badge { font-size: 10px; padding: 5px 12px; border-radius: 20px; background: var(--secondary-grad); color: white; text-transform: uppercase; font-weight: 700; }
+        
+        .reply-section { 
+            margin-top: 15px; padding: 15px; background: #f0fff4; 
+            border-radius: 15px; font-size: 0.9em; border-left: 4px solid #b7e4c7;
+        }
+
+        .hidden { display: none; }
+        .logout-link { display: block; text-align: center; margin-top: 25px; color: #ffafcc; text-decoration: none; font-size: 0.85em; cursor: pointer; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Giwangkara</h1>
+    <p class="subtitle">Setiap cerita berhak didengar ✨</p>
+
+    <div id="section-login">
+        <form id="form-login">
+            <label>Masuk Sebagai</label>
+            <select id="login-role">
+                <option value="user">Aku Pengguna</option>
+                <option value="operator">Aku Operator</option>
+            </select>
+            <label>Username</label>
+            <input type="text" id="username" placeholder="Siapa namamu?" required>
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Password kamu..." required>
+            <button type="submit">Buka Ruang Curhat</button>
+        </form>
+    </div>
+
+    <div id="section-user" class="hidden">
+        <div class="tabs">
+            <button class="tab-btn active" id="btn-kirim" onclick="switchTab('kirim')">Kirim Cerita</button>
+            <button class="tab-btn" id="btn-inbox" onclick="switchTab('inbox')">Kotak Masuk</button>
+        </div>
+
+        <div id="user-kirim">
+            <label>Mood hari ini:</label>
+            <div class="mood-selector">
+                <span class="mood-item active" onclick="setMood('😊', this)">😊</span>
+                <span class="mood-item" onclick="setMood('😔', this)">😔</span>
+                <span class="mood-item" onclick="setMood('😡', this)">😡</span>
+                <span class="mood-item" onclick="setMood('😨', this)">😨</span>
+            </div>
+            <label>Topik Cerita</label>
+            <select id="kat-curhat">
+                <option value="Percintaan">Percintaan ❤️</option>
+                <option value="Pendidikan">Pendidikan 📚</option>
+                <option value="Keluarga">Keluarga 🏠</option>
+                <option value="Lainnya">Lainnya 🍃</option>
+            </select>
+            <label>Pesan</label>
+            <textarea id="isi-curhat" rows="4" placeholder="Tuliskan di sini..." required></textarea>
+            <button type="button" onclick="submitCurhat()">Kirim Sekarang</button>
+        </div>
+
+        <div id="user-inbox" class="hidden">
+            <div id="list-user"></div>
+        </div>
+        <a class="logout-link" onclick="location.reload()">Selesai & Keluar</a>
+    </div>
+
+    <div id="section-operator" class="hidden">
+        <h3 style="text-align: center; font-size: 1.1em;">Panel Balasan</h3>
+        <div id="list-operator"></div>
+        <a class="logout-link" onclick="location.reload()">Logout</a>
+    </div>
+</div>
+
+<script>
+    // Simpan data di memori browser
+    let database = JSON.parse(localStorage.getItem('giwangkara_final')) || [];
+    let userAktif = "";
+    let moodAktif = "😊";
+
+    // Handle Login
+    document.getElementById('form-login').onsubmit = function(e) {
+        e.preventDefault();
+        const role = document.getElementById('login-role').value;
+        const pass = document.getElementById('password').value;
+        
+        if(pass === "akucantik") {
+            userAktif = document.getElementById('username').value;
+            document.getElementById('section-login').classList.add('hidden');
+            if(role === 'user') {
+                document.getElementById('section-user').classList.remove('hidden');
+            } else {
+                document.getElementById('section-operator').classList.remove('hidden');
+                renderOperator();
+            }
+        } else { 
+            alert("Passwordnya salah, Nayla!"); 
+        }
+    };
+
+    function setMood(m, el) {
+        moodAktif = m;
+        document.querySelectorAll('.mood-item').forEach(i => i.classList.remove('active'));
+        el.classList.add('active');
+    }
+
+    function switchTab(t) {
+        if(t === 'kirim') {
+            document.getElementById('user-kirim').classList.remove('hidden');
+            document.getElementById('user-inbox').classList.add('hidden');
+            document.getElementById('btn-kirim').classList.add('active');
+            document.getElementById('btn-inbox').classList.remove('active');
+        } else {
+            document.getElementById('user-kirim').classList.add('hidden');
+            document.getElementById('user-inbox').classList.remove('hidden');
+            document.getElementById('btn-kirim').classList.remove('active');
+            document.getElementById('btn-inbox').classList.add('active');
+            renderUserInbox();
+        }
+    }
+
+    function submitCurhat() {
+        const isi = document.getElementById('isi-curhat').value;
+        if(!isi) { alert("Isi dulu ceritanya!"); return; }
+        
+        database.push({
+            id: Date.now(),
+            user: userAktif,
+            mood: moodAktif,
+            kategori: document.getElementById('kat-curhat').value,
+            teks: isi,
+            balasan: null,
+            tanggal: new Date().toLocaleDateString()
+        });
+        
+        localStorage.setItem('giwangkara_final', JSON.stringify(database));
+        alert("Curhatanmu sudah sampai ke Operator!");
+        document.getElementById('isi-curhat').value = "";
+    }
+
+    function renderUserInbox() {
+        const div = document.getElementById('list-user');
+        const dataUser = database.filter(d => d.user === userAktif).reverse();
+        div.innerHTML = dataUser.length ? "" : "<p style='text-align:center; color:#999;'>Belum ada cerita yang kamu kirim.</p>";
+        
+        dataUser.forEach(item => {
+            div.innerHTML += `
+                <div class="curhat-card">
+                    <span class="badge">${item.kategori}</span> ${item.mood}
+                    <p style="margin: 12px 0; font-size: 0.95em;">"${item.teks}"</p>
+                    ${item.balasan ? 
+                        `<div class="reply-section"><b>Balasan Operator:</b><br>${item.balasan}</div>` : 
+                        `<p style="font-size:0.8em; color:#f39c12; font-weight:600;">⌛ Sedang menunggu balasan...</p>`
+                    }
+                </div>`;
+        });
+    }
+
+    function renderOperator() {
+        const div = document.getElementById('list-operator');
+        div.innerHTML = database.length ? "" : "<p style='text-align:center;'>Tidak ada pesan masuk.</p>";
+        
+        database.slice().reverse().forEach(item => {
+            div.innerHTML += `
+                <div class="curhat-card">
+                    <b>${item.user}</b> ${item.mood} <span class="badge" style="background: #34495e;">${item.kategori}</span>
+                    <p style="font-size: 0.9em;">"${item.teks}"</p>
+                    ${item.balasan ? 
+                        `<div class="reply-section" style="background:#f1f3f5; border-left-color:#34495e;">Dibalas: ${item.balasan}</div>` : 
+                        `<textarea id="inp-${item.id}" placeholder="Tulis balasan..."></textarea>
+                         <button onclick="kirimBalas(${item.id})">Kirim Balasan</button>`
+                    }
+                </div>`;
+        });
+    }
+
+    function kirimBalas(id) {
+        const pesan = document.getElementById(`inp-${id}`).value;
+        if(!pesan) return;
+        const idx = database.findIndex(d => d.id === id);
+        database[idx].balasan = pesan;
+        localStorage.setItem('giwangkara_final', JSON.stringify(database));
+        renderOperator();
+    }
+</script>
+
+</body>
+</html>
